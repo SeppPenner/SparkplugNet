@@ -27,7 +27,8 @@ internal static class PayloadConverter
         SparkplugBase<Metric>.KnownMetricStorage? knownMetrics = null)
     {
         var metricStorage = messageType is SparkplugMessageType.NodeData or SparkplugMessageType.DeviceData
-            or SparkplugMessageType.NodeCommand or SparkplugMessageType.DeviceCommand ? knownMetrics : null;
+            or SparkplugMessageType.NodeCommand or SparkplugMessageType.DeviceCommand
+            or SparkplugMessageType.NodeDeath ? knownMetrics : null;
         var metrics = new List<Metric>(protoPayload.Metrics.Count);
         foreach (var protoMetric in protoPayload.Metrics)
         {

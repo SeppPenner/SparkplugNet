@@ -127,6 +127,32 @@ public sealed class SparkplugPayloadConverterTestVersionB
     }
 
     /// <summary>
+    /// Tests that the bdSeq metric of an NDEATH can omit its data type, which only births require.
+    /// </summary>
+    [TestMethod]
+    public void TestDecodeNodeDeathWithOmittedDataType()
+    {
+        var knownMetrics = new SparkplugBase<VersionBData.Metric>.KnownMetricStorage(
+        [
+            new("Temperature", VersionBData.DataType.Int16, (short)0)
+        ]);
+        var protoPayload = new VersionBProtoBufPayload
+        {
+            Metrics =
+            [
+                new() { Name = Constants.SessionNumberMetricName, LongValue = 3 }
+            ]
+        };
+
+        var payload = VersionBMain.PayloadConverter.ConvertVersionBPayload(protoPayload, SparkplugMessageType.NodeDeath, knownMetrics);
+
+        Assert.AreEqual(1, payload.Metrics.Count);
+        Assert.AreEqual(Constants.SessionNumberMetricName, payload.Metrics[0].Name);
+        Assert.AreEqual(VersionBData.DataType.Int64, payload.Metrics[0].DataType);
+        Assert.AreEqual(3L, payload.Metrics[0].Value);
+    }
+
+    /// <summary>
     /// Tests that the null flag distinguishes a null string from an empty string on the wire.
     /// </summary>
     [TestMethod]
