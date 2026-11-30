@@ -17,7 +17,7 @@
         <PackageIcon>Icon.png</PackageIcon>
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <RepositoryType>Github</RepositoryType>
-        <PackageReleaseNotes>Version 1.6.0.0 (2026-11-24): Passes the Sparkplug 3.0 TCK Host Application and Edge Node scenarios, added AdditionalBrokers for multi-broker setups, added MessageReorderTimeout, IncludeDataTypesInCommandMessages and PublishOfflineState() to the application, fixed session handling, command payloads and metric ordering.</PackageReleaseNotes>
+        <PackageReleaseNotes>Version 1.6.1.0 (2026-11-30): Fixed the application ignoring an NDEATH whose bdSeq metric has no data type, so the node and its devices go offline again (https://github.com/SeppPenner/SparkplugNet/issues/136), updated NuGet packages (protobuf-net 3.4.51, nanoFramework.System.Net 1.11.66).</PackageReleaseNotes>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
         <LangVersion>latest</LangVersion>
         <Nullable>enable</Nullable>
