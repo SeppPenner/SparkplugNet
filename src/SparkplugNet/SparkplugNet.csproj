@@ -42,7 +42,7 @@
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
         <PackageReference Include="MQTTnet" Version="5.2.0.1603" />
-        <PackageReference Include="protobuf-net" Version="3.4.40" />
+        <PackageReference Include="protobuf-net" Version="3.4.51" />
     </ItemGroup>
 
     <ItemGroup>
