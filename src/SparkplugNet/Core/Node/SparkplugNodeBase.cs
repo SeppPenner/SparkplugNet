@@ -186,6 +186,9 @@ public abstract partial class SparkplugNodeBase<T> : SparkplugBase<T> where T : 
         finally
         {
             await this.DisconnectAfterStoppingInternal(publishWill: true);
+
+            // Without the handlers no disconnect consumes a pending request, it would shorten a reconnect after the next start.
+            Interlocked.Exchange(ref this.reconnectWithoutDelay, 0);
         }
     }
 
