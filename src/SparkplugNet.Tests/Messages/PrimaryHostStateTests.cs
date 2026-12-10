@@ -69,6 +69,40 @@ public sealed class PrimaryHostStateTests
     }
 
     /// <summary>
+    /// Tests that the retained offline STATE a node receives when it reconnects at once after an offline primary host
+    /// does not end the new connection, which then waits for the host to come back.
+    /// </summary>
+    /// <param name="specificationVersion">The Sparkplug specification version.</param>
+    /// <param name="topic">The STATE topic.</param>
+    /// <param name="online">The online STATE that started the session.</param>
+    /// <param name="offline">The offline STATE that ended the session and stays retained.</param>
+    /// <param name="onlineAgain">The online STATE of the returning host.</param>
+    [TestMethod]
+    [DataRow(SparkplugSpecificationVersion.Version30, "spBv1.0/STATE/host",
+        """{"online":true,"timestamp":10}""", """{"online":false,"timestamp":20}""", """{"online":true,"timestamp":30}""")]
+    [DataRow(SparkplugSpecificationVersion.Version22, "STATE/host", "ONLINE", "OFFLINE", "ONLINE")]
+    public void TestRetainedOfflineStateDoesNotEndReconnectedConnection(
+        SparkplugSpecificationVersion specificationVersion, string topic, string online, string offline, string onlineAgain)
+    {
+        var state = new PrimaryHostState(topic, specificationVersion);
+        state.BeginConnection();
+        state.Observe(topic, online);
+        state.MarkBirthPublished();
+        Assert.IsTrue(state.Observe(topic, offline));
+        state.EndConnection();
+
+        var reconnected = state.BeginConnection();
+
+        Assert.IsFalse(state.Observe(topic, offline));
+        Assert.IsFalse(state.Observe(topic, offline));
+        Assert.IsFalse(reconnected.IsCompleted);
+        Assert.IsFalse(state.CanPublish);
+
+        Assert.IsFalse(state.Observe(topic, onlineAgain));
+        Assert.IsTrue(reconnected.IsCompletedSuccessfully);
+    }
+
+    /// <summary>
     /// Tests the plain text STATE format and cancellation of a pending wait.
     /// </summary>
     [TestMethod]
