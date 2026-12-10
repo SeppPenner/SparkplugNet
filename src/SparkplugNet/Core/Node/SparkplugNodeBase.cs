@@ -51,6 +51,11 @@ public abstract partial class SparkplugNodeBase<T> : SparkplugBase<T> where T : 
     /// </summary>
     private volatile bool birthSequencePending = true;
 
+    /// <summary>
+    /// Set to 1 when the node ends its session for an offline primary host, so the next reconnect starts at once.
+    /// </summary>
+    private int reconnectWithoutDelay;
+
     /// <inheritdoc cref="SparkplugBase{T}"/>
     /// <summary>
     /// Initializes a new instance of the <see cref="SparkplugNodeBase{T}"/> class.
@@ -342,7 +347,7 @@ public abstract partial class SparkplugNodeBase<T> : SparkplugBase<T> where T : 
             await this.FireDisconnected();
 
             // Wait until the reconnect interval is reached.
-            await Task.Delay(options.ReconnectInterval, cancellationToken);
+            await Task.Delay(this.TakeReconnectDelay(options), cancellationToken);
 
             if (this.IsRunning && !this.IsConnected && ReferenceEquals(this.primaryHost, primaryHost) && ReferenceEquals(this.Options, options))
             {
@@ -532,6 +537,8 @@ public abstract partial class SparkplugNodeBase<T> : SparkplugBase<T> where T : 
             {
                 if (this.IsConnected && this.LastSessionNumber == sessionNumber)
                 {
+                    // The broker is fine, only the session ends: start the session establishment over without waiting.
+                    this.RequestReconnectWithoutDelay();
                     await this.DisconnectSessionInternal(publishWill: true);
                 }
             }
@@ -540,6 +547,24 @@ public abstract partial class SparkplugNodeBase<T> : SparkplugBase<T> where T : 
         {
             this.KnownMetricsStorage.Logger?.LogError(exception, "Could not end the Sparkplug session after the primary host went offline.");
         }
+    }
+
+    /// <summary>
+    /// Makes the next reconnect start without waiting for the reconnect interval.
+    /// </summary>
+    internal void RequestReconnectWithoutDelay()
+    {
+        Interlocked.Exchange(ref this.reconnectWithoutDelay, 1);
+    }
+
+    /// <summary>
+    /// Gets how long to wait before the next reconnect and consumes a pending request to reconnect without delay.
+    /// </summary>
+    /// <param name="options">The node options.</param>
+    /// <returns>No delay once after <see cref="RequestReconnectWithoutDelay"/>, otherwise the reconnect interval.</returns>
+    internal TimeSpan TakeReconnectDelay(SparkplugNodeOptions options)
+    {
+        return Interlocked.Exchange(ref this.reconnectWithoutDelay, 0) == 1 ? TimeSpan.Zero : options.ReconnectInterval;
     }
 
     /// <summary>
