@@ -17,7 +17,7 @@
         <PackageIcon>Icon.png</PackageIcon>
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <RepositoryType>Github</RepositoryType>
-        <PackageReleaseNotes>Version 1.6.1.0 (2026-11-30): Fixed the application ignoring an NDEATH whose bdSeq metric has no data type, so the node and its devices go offline again (https://github.com/SeppPenner/SparkplugNet/issues/136), updated NuGet packages (protobuf-net 3.4.51, nanoFramework.System.Net 1.11.66).</PackageReleaseNotes>
+        <PackageReleaseNotes>Version 1.6.2.0 (2026-12-10): Added InitialSessionNumber to the node options and SessionNumber to the node, so a recreated node can continue its bdSeq, which now wraps from 255 to 0 (https://github.com/SeppPenner/SparkplugNet/issues/138), alias-only metrics in data and command messages are sent without an empty name (https://github.com/SeppPenner/SparkplugNet/pull/140), the node reconnects at once after it ended its session for an offline primary host instead of waiting for ReconnectInterval (https://github.com/SeppPenner/SparkplugNet/pull/141).</PackageReleaseNotes>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
         <LangVersion>latest</LangVersion>
         <Nullable>enable</Nullable>
