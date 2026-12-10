@@ -1214,6 +1214,31 @@ public sealed class SparkplugPayloadConverterTestVersionB
     }
 
     /// <summary>
+    /// Tests that a metric known only by its alias is written without a name, as data and command messages require.
+    /// </summary>
+    [TestMethod]
+    public void TestAliasOnlyMetricIsWrittenWithoutName()
+    {
+        var payload = new VersionBData.Payload
+        {
+            Metrics =
+            [
+                new(VersionBData.DataType.Int32, 5) { Alias = 3 },
+                new("Named", VersionBData.DataType.Int32, 6) { Alias = 4 }
+            ]
+        };
+
+        var protoPayload = VersionBMain.PayloadConverter.ConvertVersionBPayload(payload);
+        var decoded = PayloadHelper.Deserialize<VersionBProtoBufPayload>(PayloadHelper.Serialize(protoPayload)!);
+
+        Assert.IsNull(protoPayload.Metrics[0].Name);
+        Assert.IsNull(decoded!.Metrics[0].Name);
+        Assert.AreEqual(3UL, decoded.Metrics[0].Alias);
+        Assert.AreEqual("Named", decoded.Metrics[1].Name);
+        Assert.AreEqual(4UL, decoded.Metrics[1].Alias);
+    }
+
+    /// <summary>
     /// Tests the Sparkplug payload converter for converting a version B payload to Proto.
     /// </summary>
     [TestMethod]
