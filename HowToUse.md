@@ -352,7 +352,7 @@ var options = new SparkplugNodeOptions(
 await node.Start(options);
 ```
 
-With this option, `Start` waits for an online `STATE` and publishes the birth messages before returning. The cancellation token or `Stop()` can end a pending wait. After the primary host goes offline, the node reconnects and waits again. Calls that publish device births or metric data require the node to have published its birth with the host online.
+With this option, `Start` waits for an online `STATE` and publishes the birth messages before returning. The cancellation token or `Stop()` can end a pending wait. After the primary host goes offline, the node publishes NDEATH, disconnects and reconnects at once without waiting for `ReconnectInterval`, then waits again. Calls that publish device births or metric data require the node to have published its birth with the host online.
 
 ## Use several brokers
 
