@@ -92,6 +92,12 @@ public abstract partial class SparkplugNodeBase<T> : SparkplugBase<T> where T : 
     public SparkplugNodeOptions? Options { get; private set; }
 
     /// <summary>
+    /// Gets the session number (bdSeq) of the current or last MQTT connect, -1 before the first connect.
+    /// Persist it to continue with the following value in <see cref="SparkplugNodeOptions.InitialSessionNumber"/>.
+    /// </summary>
+    public long SessionNumber => this.LastSessionNumber;
+
+    /// <summary>
     /// Starts the Sparkplug node and waits for the primary host before publishing NBIRTH when configured to do so.
     /// </summary>
     /// <param name="nodeOptions">The node options.</param>
@@ -110,6 +116,11 @@ public abstract partial class SparkplugNodeBase<T> : SparkplugBase<T> where T : 
             throw new InvalidOperationException("Start should only be called once!");
         }
 
+        if (nodeOptions.InitialSessionNumber is < 0 or > SparkplugBase<T>.MaximumSessionNumber)
+        {
+            throw new ArgumentOutOfRangeException(nameof(nodeOptions), nodeOptions.InitialSessionNumber, "The initial session number must be between 0 and 255.");
+        }
+
         if (nodeOptions.AdditionalBrokers.Count > 0 && (!nodeOptions.WaitForPrimaryHost
             || nodeOptions.PrimaryHostOnlineTimeout < TimeSpan.FromMilliseconds(1)
             || nodeOptions.PrimaryHostOnlineTimeout > TimeSpan.FromMilliseconds(int.MaxValue)))
@@ -120,6 +131,12 @@ public abstract partial class SparkplugNodeBase<T> : SparkplugBase<T> where T : 
         this.brokers = [new(nodeOptions.BrokerAddress, nodeOptions.Port), .. nodeOptions.AdditionalBrokers];
         this.brokerIndex = 0;
         this.IsRunning = true;
+
+        if (nodeOptions.InitialSessionNumber is long initialSessionNumber)
+        {
+            // The session number is incremented before each connect.
+            this.SetLastSessionNumber(initialSessionNumber - 1);
+        }
 
         if (knownMetricsStorage is not null)
         {

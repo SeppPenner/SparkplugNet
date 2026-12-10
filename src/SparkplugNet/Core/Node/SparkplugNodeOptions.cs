@@ -118,6 +118,15 @@ public sealed class SparkplugNodeOptions : SparkplugBaseOptions
     public TimeSpan PrimaryHostOnlineTimeout { get; set; } = TimeSpan.FromSeconds(5);
 
     /// <summary>
+    /// Gets or sets the session number (bdSeq) to send with the first MQTT connect after <c>Start</c>, from 0 to 255.
+    /// Leave it <c>null</c> to start at 0 on a new node and to continue the previous value on a restarted node.
+    /// Set it when the node is recreated, for example after a process restart, to the value that follows the last
+    /// <c>SessionNumber</c> of the previous node, so bdSeq keeps increasing as the specification requires.
+    /// </summary>
+    [DefaultValue(null)]
+    public long? InitialSessionNumber { get; set; }
+
+    /// <summary>
     /// Gets or sets the cancellation token.
     /// </summary>
     [JsonIgnore]

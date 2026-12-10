@@ -85,6 +85,11 @@ public partial class SparkplugBase<T> : ISparkplugConnection where T : IMetric, 
     protected long LastSessionNumber { get; private set; } = -1;
 
     /// <summary>
+    /// The highest session number (bdSeq) before it starts again at 0.
+    /// </summary>
+    internal const long MaximumSessionNumber = 255;
+
+    /// <summary>
     /// Gets the Sparkplug namespace.
     /// </summary>
     protected SparkplugNamespace NameSpace { get; }
@@ -138,11 +143,20 @@ public partial class SparkplugBase<T> : ISparkplugConnection where T : IMetric, 
     }
 
     /// <summary>
-    /// Increments the last session number.
+    /// Sets the last session number, so the next connect uses the following value.
+    /// </summary>
+    /// <param name="sessionNumber">The last session number.</param>
+    internal void SetLastSessionNumber(long sessionNumber)
+    {
+        this.LastSessionNumber = sessionNumber;
+    }
+
+    /// <summary>
+    /// Increments the last session number. The Sparkplug specification starts again at 0 after 255.
     /// </summary>
     internal void IncrementLastSessionNumber()
     {
-        if (this.LastSessionNumber == long.MaxValue)
+        if (this.LastSessionNumber >= MaximumSessionNumber)
         {
             this.LastSessionNumber = 0;
         }
