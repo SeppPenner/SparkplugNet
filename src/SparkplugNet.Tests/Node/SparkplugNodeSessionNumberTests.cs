@@ -16,7 +16,7 @@ namespace SparkplugNet.Tests.Node;
 public sealed class SparkplugNodeSessionNumberTests
 {
     /// <summary>
-    /// A local port nothing listens on, so every connect fails right after the will message is built.
+    /// A local port nothing listens on, in case a connect gets past the canceled token.
     /// </summary>
     private const int ClosedPort = 1;
 
@@ -89,21 +89,22 @@ public sealed class SparkplugNodeSessionNumberTests
     }
 
     /// <summary>
-    /// Creates node options pointing at a closed local port.
+    /// Creates node options with a canceled token, so every connect fails at once after the node has built the will message.
+    /// A real connect attempt to a closed port takes about two seconds on Windows.
     /// </summary>
     /// <param name="initialSessionNumber">The initial session number.</param>
     /// <returns>The node options.</returns>
     private static SparkplugNodeOptions CreateOptions(long? initialSessionNumber = null)
     {
         return new SparkplugNodeOptions("127.0.0.1", ClosedPort, "session-number-test", null, null, null, TimeSpan.FromSeconds(30),
-            SparkplugMqttProtocolVersion.V311, null, null, "group", "edge", null)
+            SparkplugMqttProtocolVersion.V311, null, null, "group", "edge", new CancellationToken(true))
         {
             InitialSessionNumber = initialSessionNumber
         };
     }
 
     /// <summary>
-    /// Starts the node against the closed port and expects the connect to fail.
+    /// Starts the node and expects the canceled connect to fail.
     /// </summary>
     /// <param name="node">The node.</param>
     /// <param name="options">The node options.</param>
