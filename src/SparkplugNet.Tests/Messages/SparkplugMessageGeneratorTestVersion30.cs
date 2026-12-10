@@ -293,6 +293,52 @@ public sealed class SparkplugMessageGeneratorTestVersion30
     }
 
     /// <summary>
+    /// Tests that data and command messages carry an alias-only metric without a name and that a receiver resolves it from the birth.
+    /// </summary>
+    /// <param name="messageType">The data or command message type.</param>
+    [TestMethod]
+    [DataRow(SparkplugMessageType.NodeData)]
+    [DataRow(SparkplugMessageType.DeviceData)]
+    [DataRow(SparkplugMessageType.NodeCommand)]
+    [DataRow(SparkplugMessageType.DeviceCommand)]
+    public void TestAliasOnlyMetricIsSentWithoutName(SparkplugMessageType messageType)
+    {
+        var dateTime = DateTimeOffset.FromUnixTimeMilliseconds(2_000);
+        VersionBData.Metric[] metrics = [new(VersionBData.DataType.Int32, 5) { Alias = 3 }];
+        var message = messageType switch
+        {
+            SparkplugMessageType.NodeData => this.messageGenerator.GetSparkplugNodeDataMessage(
+                SparkplugNamespace.VersionB, "group1", "edge1", metrics, 2, 1, dateTime),
+            SparkplugMessageType.DeviceData => this.messageGenerator.GetSparkplugDeviceDataMessage(
+                SparkplugNamespace.VersionB, "group1", "edge1", "device1", metrics, 2, 1, dateTime),
+            SparkplugMessageType.NodeCommand => this.messageGenerator.GetSparkplugNodeCommandMessage(
+                SparkplugNamespace.VersionB, "group1", "edge1", metrics, 2, null, dateTime),
+            SparkplugMessageType.DeviceCommand => this.messageGenerator.GetSparkplugDeviceCommandMessage(
+                SparkplugNamespace.VersionB, "group1", "edge1", "device1", metrics, 2, null, dateTime),
+            _ => throw new ArgumentOutOfRangeException(nameof(messageType))
+        };
+
+        var payload = PayloadHelper.Deserialize<VersionBProtoBufPayload>(message.Payload.ToArray());
+
+        Assert.IsNotNull(payload);
+        var wireMetric = payload.Metrics.Single(metric => metric.Alias == 3);
+        Assert.IsNull(wireMetric.Name);
+        Assert.IsNull(wireMetric.DataType);
+        Assert.AreEqual(5U, wireMetric.IntValue);
+
+        var knownMetrics = new SparkplugBase<VersionBData.Metric>.KnownMetricStorage(
+        [
+            new("Speed", VersionBData.DataType.Int32, 0) { Alias = 3 }
+        ]);
+        var received = VersionBMain.PayloadConverter.ConvertVersionBPayload(payload, messageType, knownMetrics);
+        var receivedMetric = received.Metrics.Single(metric => metric.Alias == 3);
+
+        Assert.AreEqual(string.Empty, receivedMetric.Name);
+        Assert.AreEqual(VersionBData.DataType.Int32, receivedMetric.DataType);
+        Assert.AreEqual(5, receivedMetric.Value);
+    }
+
+    /// <summary>
     /// Tests the Sparkplug message generator with a device command message with a version B namespace.
     /// </summary>
     /// <param name="includeSessionNumber">Whether to include the session number metric.</param>
