@@ -238,9 +238,11 @@ try
         {
             node.KnownDevices[device] = new SparkplugBase<Metric>.KnownMetricStorage(deviceMetrics);
         }
+        // The TCK expects NBIRTH within 3 seconds after the host returns. A long interval makes the PrimaryHost scenario fail
+        // if the node waits for it before reconnecting after an offline STATE.
         await node.Start(new SparkplugNodeOptions("127.0.0.1", 1883, $"{run}-edge", scadaHostIdentifier: host,
             mqttProtocolVersion: protocol, groupIdentifier: group, edgeNodeIdentifier: edge, cancellationToken: deadline.Token,
-            reconnectInterval: TimeSpan.FromMilliseconds(50))
+            reconnectInterval: scenario == "PrimaryHost" ? TimeSpan.FromSeconds(15) : TimeSpan.FromMilliseconds(50))
         {
             WaitForPrimaryHost = true,
             AdditionalBrokers = multipleBrokers ? [secondaryEndpoint] : []

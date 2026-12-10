@@ -33,7 +33,7 @@ python testing/sparkplug-tck/run.py
 
 The runner exercises the .NET Host Application and Edge Node with MQTT 3.1.1 and MQTT 5 on both runtimes. Run only one suite at a time because the TCK extension accepts one active test. Each run saves the original TCK logs and its per-scenario tally in `local_testing/sparkplug-tck/runs/`. Add `--framework net11.0` for a single runtime. If the TCK's simulated host stalls during MQTT CONNECT, the runner records the timeout, restarts the local test broker and retries that scenario.
 
-The multi-broker scenarios use `AdditionalBrokers` on the host and edge node. On the edge node, `WaitForPrimaryHost` enables failover based on the primary host's STATE. The host's message-ordering scenario enables `MessageReorderTimeout`. Its command scenario enables `IncludeDataTypesInCommandMessages` because that TCK scenario checks the types in the command payload.
+The multi-broker scenarios use `AdditionalBrokers` on the host and edge node. On the edge node, `WaitForPrimaryHost` enables failover based on the primary host's STATE. The host's message-ordering scenario enables `MessageReorderTimeout`. Its command scenario enables `IncludeDataTypesInCommandMessages` because that TCK scenario checks the types in the command payload. The edge node reconnects after 50 milliseconds, except in the edge PrimaryHost scenario, which uses 15 seconds. The TCK expects NBIRTH within 3 seconds after the host returns, so that scenario fails if the node waits for the interval before it reconnects after an offline STATE.
 
 ## Run from the TCK console
 
