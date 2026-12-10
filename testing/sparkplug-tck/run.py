@@ -85,9 +85,10 @@ def fixture_host_stalled(log_name):
     if not broker_log.exists():
         return False
     recent = broker_log.read_text(encoding="utf-8", errors="replace").rsplit(log_name, 1)[-1]
-    host = f"tck-{log_name.rsplit('-tck-', 1)[-1][:-4]}-host"
-    return (f'Creating new host "{host}"' in recent
-            and f"Host {host} successfully created" not in recent)
+    recent = recent.split("Setting new result log file", 1)[0]
+    # The edge PrimaryHost scenario first creates a "<host>_WRONG" host, which stalls the same way.
+    hosts = re.findall(r'Creating new host "([^"]+)"', recent)
+    return any(f"Host {host} successfully created" not in recent for host in hosts)
 
 
 def verify_scenario(dotnet, framework, directory, role, scenario, expected):
