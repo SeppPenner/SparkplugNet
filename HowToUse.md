@@ -354,6 +354,34 @@ await node.Start(options);
 
 With this option, `Start` waits for an online `STATE` and publishes the birth messages before returning. The cancellation token or `Stop()` can end a pending wait. After the primary host goes offline, the node publishes NDEATH, disconnects and reconnects at once without waiting for `ReconnectInterval`, then waits again. Calls that publish device births or metric data require the node to have published its birth with the host online.
 
+## Continue bdSeq after a restart
+
+The node sends a session number (bdSeq) with every MQTT connect. It starts at 0, goes up by one on every connect, reconnects included, and wraps from 255 to 0. A new `SparkplugNode`, for example after a process restart, starts at 0 again. To continue the sequence, store `SessionNumber` after each connect and pass the following value as `InitialSessionNumber` on the next start. SparkplugNet does not store the value itself.
+
+```csharp
+node.Connected += args =>
+{
+    SaveSessionNumber(node.SessionNumber);
+    return Task.CompletedTask;
+};
+
+long? lastSessionNumber = LoadSessionNumber(); // null if nothing was stored yet.
+
+var options = new SparkplugNodeOptions(
+    brokerAddress: "localhost",
+    clientId: "edge1",
+    groupIdentifier: "group1",
+    edgeNodeIdentifier: "edge1",
+    cancellationToken: cancellationToken)
+{
+    InitialSessionNumber = lastSessionNumber is long last ? (last + 1) % 256 : null
+};
+
+await node.Start(options);
+```
+
+`InitialSessionNumber` accepts 0 to 255, `Start` throws an `ArgumentOutOfRangeException` for other values. A node that is stopped and started again continues on its own when `InitialSessionNumber` is `null`.
+
 ## Use several brokers
 
 Both the application and the node accept further brokers in `AdditionalBrokers`. All brokers use the same MQTT settings as the configured one.
