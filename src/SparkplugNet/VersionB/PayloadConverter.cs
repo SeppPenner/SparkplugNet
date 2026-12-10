@@ -262,7 +262,7 @@ internal static class PayloadConverter
             IsTransient = metric.IsTransient,
             MetaData = ConvertVersionBMetaData(metric.MetaData),
             // A metric known only by its alias has no name on the wire, an empty one would be read as a name.
-            Name = metric.Alias is not null && string.IsNullOrEmpty(metric.Name) ? null : metric.Name,
+            Name = metric.Alias is not null && string.IsNullOrWhiteSpace(metric.Name) ? null : metric.Name,
             Timestamp = metric.Timestamp,
             PropertySetValue = metric.Properties is not null ? ConvertVersionBPropertySet(metric.Properties.ConvertOrDefaultTo<PropertySet>()) : null
         };

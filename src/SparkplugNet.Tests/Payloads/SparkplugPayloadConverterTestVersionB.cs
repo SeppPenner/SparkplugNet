@@ -1239,6 +1239,24 @@ public sealed class SparkplugPayloadConverterTestVersionB
     }
 
     /// <summary>
+    /// Tests that a blank name next to an alias is left out, as the known metric storage treats such a metric as alias only.
+    /// </summary>
+    /// <param name="name">The blank metric name.</param>
+    [TestMethod]
+    [DataRow("")]
+    [DataRow(" ")]
+    [DataRow("\t")]
+    public void TestAliasOnlyMetricWithBlankNameIsWrittenWithoutName(string name)
+    {
+        var metric = new VersionBData.Metric(name, VersionBData.DataType.Int32, 5) { Alias = 3 };
+
+        var protoMetric = VersionBMain.PayloadConverter.ConvertVersionBMetric(metric);
+
+        Assert.IsNull(protoMetric.Name);
+        Assert.AreEqual(3UL, protoMetric.Alias);
+    }
+
+    /// <summary>
     /// Tests the Sparkplug payload converter for converting a version B payload to Proto.
     /// </summary>
     [TestMethod]
